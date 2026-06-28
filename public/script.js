@@ -24,7 +24,11 @@ function setLoading(show) {
 function showError(msg) {
   document.getElementById('errorText').textContent = msg;
   document.getElementById('errorMsg').classList.add('show');
-  setTimeout(() => document.getElementById('errorMsg').classList.remove('show'), 6000);
+  setTimeout(() => {
+    if (document.getElementById('errorText').textContent === msg) {
+      document.getElementById('errorMsg').classList.remove('show');
+    }
+  }, 12000);
 }
 
 function clearUI() {

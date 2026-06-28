@@ -8,7 +8,7 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static('public'));
 
-const PORT = process.env.PORT || 3001;
+const PORT = process.env.PORT;
 const APIFY_TOKEN = process.env.APIFY_TOKEN;
 
 // POST /extract - Call Apify to get video details
@@ -74,8 +74,17 @@ app.post('/api/extract', async (req, res) => {
     } catch (error) {
         if (error.response) {
             console.error('Apify API Error:', error.response.status, error.response.data);
+            let userFriendlyError = 'Apify API Error';
+            const apifyErrorData = error.response.data && error.response.data.error;
+
+            if (apifyErrorData && apifyErrorData.message && apifyErrorData.message.includes('usage hard limit exceeded')) {
+                userFriendlyError = 'Apify API quota limit exceeded. Please update the APIFY_TOKEN in your .env file.';
+            } else if (apifyErrorData && apifyErrorData.message) {
+                userFriendlyError = `Apify API Error: ${apifyErrorData.message}`;
+            }
+
             res.status(error.response.status).json({
-                error: 'Apify API Error',
+                error: userFriendlyError,
                 details: error.response.data
             });
         } else {
